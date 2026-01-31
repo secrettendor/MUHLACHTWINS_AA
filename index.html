@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muhlach Twins Voting</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+    .participant { margin: 20px 0; text-align: center; }
+    .custom-vote-button-icon { padding: 10px 20px; margin: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Muhlach Twins Voting Demo</h1>
+
+  <!-- FAC / Atasha Muhlach -->
+  <div class="participant">
+    <h6>Atasha Muhlach</h6>
+    <img src="https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL2E0SVo5VFAxM3V1eHFoQVdJYTlX/serve/" alt="FAC Backend" width="100">
+    <img src="https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzLzdNSEY3SnNiWE5yYWg1a3NuQXZi/serve/" alt="FAC Backend" width="100">
+    <div>
+      <button class="custom-vote-button-icon">Vote 1</button>
+      <button class="custom-vote-button-icon">Vote 2</button>
+      <button class="custom-vote-button-icon">Vote 3</button>
+      <button class="custom-vote-button-icon">Vote 4</button>
+      <button class="custom-vote-button-icon">Vote 5</button>
+      <button class="custom-vote-button-icon">Vote 6</button>
+      <button class="custom-vote-button-icon">Vote 7</button>
+      <button class="custom-vote-button-icon">Vote 8</button>
+      <button class="custom-vote-button-icon">Vote 9</button>
+      <button class="custom-vote-button-icon">Vote 10</button>
+      <button class="custom-vote-button-icon">Vote 11</button>
+      <button class="custom-vote-button-icon">Vote 12</button>
+      <button class="custom-vote-button-icon">Vote 13</button>
+    </div>
+  </div>
+
+  <!-- MAC / Andres Muhlach -->
+  <div class="participant">
+    <h6>Andres Muhlach</h6>
+    <img src="https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL2E0SVo5VFAxM3V1eHFoQVdJYTlX/serve/" alt="MAC Backend" width="100">
+    <img src="https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL01XSk9vZEwwbUdIc01oekMyUU85/serve/" alt="MAC Backend" width="100">
+    <div>
+      <button class="custom-vote-button-icon">Vote 1</button>
+      <button class="custom-vote-button-icon">Vote 2</button>
+      <button class="custom-vote-button-icon">Vote 3</button>
+      <button class="custom-vote-button-icon">Vote 4</button>
+      <button class="custom-vote-button-icon">Vote 5</button>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+(() => {
+  const w = window, d = document;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const rw = (m=100, M=300) => Math.floor(Math.random()*(M-m+1))+m;
+  const qAll = async (s, t=5000, i=100) => {
+    const st = Date.now();
+    while(true){
+      const n = d.querySelectorAll(s);
+      if(n.length) return n;
+      if(Date.now()-st>t) return null;
+      await wait(i);
+    }
+  };
+  const seqs = [
+    {name:"FAC", participant:"Atasha Muhlach", backend:["https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL2E0SVo5VFAxM3V1eHFoQVdJYTlX/serve/","https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzLzdNSEY3SnNiWE5yYWg1a3NuQXZi/serve/"], buttonIndex:12},
+    {name:"MAC", participant:"Andres Muhlach", backend:["https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL2E0SVo5VFAxM3V1eHFoQVdJYTlX/serve/","https://backend.choicely.com/images/Y2hvaWNlbHktZXUvaW1hZ2VzL01XSk9vZEwwbUdIc01oekMyUU85/serve/"], buttonIndex:4}
+  ];
+  let lastVote = localStorage.getItem("lastVote") || "MAC";
+  function getNext() { return lastVote==="FAC" ? seqs[1] : seqs[0]; }
+  const oFetch = w.fetch;
+  w.fetch = async (...a) => {
+    const r = await oFetch.apply(w,a);
+    if(a[0].includes("/vote_messages"))
+      r.clone().json().then(j => console.log(j.status==="Accepted"?`✓ ${currentSeq.participant}`:"✖ Vote failed"))
+      .catch(()=>console.log("⚠ Could not parse vote"));
+    return r;
+  };
+  let currentSeq = null;
+  async function run(){
+    currentSeq = getNext();
+    for(const u of currentSeq.backend){
+      const i = (await qAll(`img[src="${u}"]`))?.[0];
+      if(i) i.click(), console.log("Clicked backend");
+      await wait(rw());
+    }
+    const t = await qAll("h6");
+    if(!t) return location.reload();
+    const m = Array.from(t).find(e=>e.textContent.trim()===currentSeq.participant);
+    if(!m) return location.reload();
+    m.scrollIntoView({block:"center"});
+    await wait(rw());
+    const b = await qAll(".custom-vote-button-icon");
+    b && b[currentSeq.buttonIndex] ? b[currentSeq.buttonIndex].click() : location.reload();
+  }
+  d.readyState==="complete"?run():w.addEventListener("load",run);
+  setInterval(()=>w.dispatchEvent(new MouseEvent("mousemove",{bubbles:1})),1500);
+})();
+  </script>
+</body>
+</html>
